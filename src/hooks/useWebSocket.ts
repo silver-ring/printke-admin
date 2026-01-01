@@ -7,7 +7,7 @@ export const useWebSocket = () => {
   const [deliveries, setDeliveries] = useState<DeliveryLocation[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const connect = () => {
     try {
@@ -66,13 +66,14 @@ export const useWebSocket = () => {
     connect();
 
     return () => {
-      if (reconnectTimeoutRef.current) {
+      if (reconnectTimeoutRef.current !== undefined) {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (wsRef.current) {
         wsRef.current.close();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return { deliveries, isConnected };
